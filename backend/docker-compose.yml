@@ -1,0 +1,21 @@
+# Local development database only.
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: findback-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-findback}
+      POSTGRES_USER: ${DB_USERNAME:-findback}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-findback}
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      - findback-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-findback} -d ${DB_NAME:-findback}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  findback-pgdata:
