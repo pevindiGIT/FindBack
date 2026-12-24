@@ -1,5 +1,7 @@
 
+import model.ClaimStatus;
 import model.Item;
+import model.ItemStatus;
 import service.ClaimService;
 import service.ItemService;
 import service.MatchingService;
@@ -254,9 +256,14 @@ public class Main {
             System.out.println("2. Approve a Claim");
             System.out.println("3. Reject a Claim");
             System.out.println("4. View Rejected Claims");
-            System.out.println("5. Back");
+            System.out.println("5. View All Claims (History)");
+            System.out.println("6. Search Claim by ID");
+            System.out.println("7. Mark Approved Item as Returned");
+            System.out.println("8. Dashboard");
+            System.out.println("9. Close an Item");
+            System.out.println("10. Back");
 
-            switch (readChoice(5)) {
+            switch (readChoice(10)) {
 
                 case "1":
                     claimService.displayPendingClaims();
@@ -275,12 +282,105 @@ public class Main {
                     break;
 
                 case "5":
+                    claimService.displayAllClaims();
+                    break;
+
+                case "6":
+                    claimService.searchClaimById(
+                            readId("Claim ID (e.g. CL001): ", "CL\\d+"));
+                    break;
+
+                case "7":
+                    itemService.markItemReturned(
+                            readId("Item ID (e.g. FB001): ", "FB\\d+"));
+                    break;
+
+                case "8":
+                    showDashboard();
+                    break;
+
+                case "9":
+                    closeItem();
+                    break;
+
+                case "10":
                     inAdmin = false;
                     break;
 
                 default:
                     System.out.println("Invalid choice. Try again.");
             }
+        }
+    }
+
+    // Counts are computed from the live data on every call
+    private static void showDashboard() {
+
+        System.out.println("\n======= ADMIN DASHBOARD =======");
+        System.out.println("Total items:      "
+                + itemService.getAllItems().size());
+
+        System.out.println("\n-- Items by status --");
+        System.out.println("LOST:             "
+                + itemService.countByStatus(ItemStatus.LOST));
+        System.out.println("FOUND:            "
+                + itemService.countByStatus(ItemStatus.FOUND));
+        System.out.println("CLAIM_PENDING:    "
+                + itemService.countByStatus(ItemStatus.CLAIM_PENDING));
+        System.out.println("APPROVED:         "
+                + itemService.countByStatus(ItemStatus.APPROVED));
+        System.out.println("RETURNED:         "
+                + itemService.countByStatus(ItemStatus.RETURNED));
+        System.out.println("CLOSED:           "
+                + itemService.countByStatus(ItemStatus.CLOSED));
+
+        System.out.println("\n-- Claims by status --");
+        System.out.println("PENDING:          "
+                + claimService.countByStatus(ClaimStatus.PENDING));
+        System.out.println("APPROVED:         "
+                + claimService.countByStatus(ClaimStatus.APPROVED));
+        System.out.println("REJECTED:         "
+                + claimService.countByStatus(ClaimStatus.REJECTED));
+    }
+
+    private static void closeItem() {
+
+        String itemId = readId("Item ID (e.g. FB001): ", "FB\\d+");
+
+        Item item = itemService.searchItemById(itemId);
+        String error = itemService.getCloseError(item);
+
+        if (error != null) {
+            System.out.println("\nError: " + error);
+            return;
+        }
+
+        System.out.println("\nItem ID: " + item.getItemId());
+        System.out.println("Name: " + item.getName());
+        System.out.println("Status: " + item.getStatus());
+
+        if (confirm("Close this item? (Y/N): ")) {
+            itemService.closeItem(item.getItemId());
+        } else {
+            System.out.println("\nCancelled. Item not changed.");
+        }
+    }
+
+    private static boolean confirm(String prompt) {
+
+        while (true) {
+            System.out.print(prompt);
+            String answer = readLine();
+
+            if (answer.equalsIgnoreCase("Y")) {
+                return true;
+            }
+
+            if (answer.equalsIgnoreCase("N")) {
+                return false;
+            }
+
+            System.out.println("Please enter Y or N.");
         }
     }
 

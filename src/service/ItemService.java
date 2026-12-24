@@ -135,6 +135,77 @@ public class ItemService {
         saveItems();
     }
 
+    public void markItemReturned(String itemId) {
+
+        Item item = searchItemById(itemId);
+
+        if (item == null) {
+            System.out.println("\nError: item not found.");
+            return;
+        }
+
+        if (item.getStatus() != ItemStatus.APPROVED) {
+            System.out.println("\nError: only APPROVED items can be "
+                    + "returned (current status: "
+                    + item.getStatus() + ").");
+            return;
+        }
+
+        updateItemStatus(item, ItemStatus.RETURNED);
+
+        System.out.println("\nItem " + item.getItemId()
+                + " marked as RETURNED.");
+    }
+
+    // Only LOST or FOUND items can be closed. Items with a pending or
+    // approved claim (CLAIM_PENDING / APPROVED), RETURNED and CLOSED
+    // items are rejected by the same status check.
+    // Returns an error message, or null when the item can be closed.
+    public String getCloseError(Item item) {
+
+        if (item == null) {
+            return "item not found.";
+        }
+
+        ItemStatus status = item.getStatus();
+
+        if (status != ItemStatus.LOST && status != ItemStatus.FOUND) {
+            return "cannot close an item with status " + status
+                    + ". Only LOST or FOUND items can be closed.";
+        }
+
+        return null;
+    }
+
+    public void closeItem(String itemId) {
+
+        Item item = searchItemById(itemId);
+        String error = getCloseError(item);
+
+        if (error != null) {
+            System.out.println("\nError: " + error);
+            return;
+        }
+
+        updateItemStatus(item, ItemStatus.CLOSED);
+
+        System.out.println("\nItem " + item.getItemId()
+                + " has been CLOSED.");
+    }
+
+    public int countByStatus(ItemStatus status) {
+
+        int count = 0;
+
+        for (Item item : items) {
+            if (item.getStatus() == status) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
     public List<Item> getAllItems() {
         return new ArrayList<>(items);
     }

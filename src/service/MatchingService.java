@@ -2,6 +2,7 @@
 package service;
 
 import model.Item;
+import model.ItemStatus;
 import model.LostItem;
 import model.FoundItem;
 
@@ -37,13 +38,15 @@ public class MatchingService {
 
         for (Item lost : items) {
 
-            if (!(lost instanceof LostItem)) {
+            if (!(lost instanceof LostItem)
+                    || lost.getStatus() != ItemStatus.LOST) {
                 continue;
             }
 
             for (Item found : items) {
 
-                if (!(found instanceof FoundItem)) {
+                if (!(found instanceof FoundItem)
+                        || found.getStatus() != ItemStatus.FOUND) {
                     continue;
                 }
 

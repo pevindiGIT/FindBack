@@ -105,6 +105,47 @@ public class ClaimService {
         }
     }
 
+    public int countByStatus(ClaimStatus status) {
+
+        int count = 0;
+
+        for (Claim c : claims) {
+            if (c.getStatus() == status) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    public void displayAllClaims() {
+
+        if (claims.isEmpty()) {
+            System.out.println("\nNo claims submitted yet.");
+            return;
+        }
+
+        System.out.println("\n===== CLAIM HISTORY =====");
+
+        for (Claim c : claims) {
+            c.displayDetails();
+            System.out.println("----------------------------");
+        }
+    }
+
+    public void searchClaimById(String claimId) {
+
+        for (Claim c : claims) {
+            if (c.getClaimId().equalsIgnoreCase(claimId)) {
+                System.out.println("\nClaim found!");
+                c.displayDetails();
+                return;
+            }
+        }
+
+        System.out.println("\nClaim not found.");
+    }
+
     public void displayRejectedClaims() {
 
         boolean found = false;
