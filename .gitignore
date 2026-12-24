@@ -1,2 +1,4 @@
 out/
 *.class
+data/items.txt
+data/claims.txt

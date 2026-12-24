@@ -2,9 +2,11 @@
 package service;
 
 import model.Item;
+import model.ItemStatus;
 import model.LostItem;
 import model.FoundItem;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
@@ -13,10 +15,56 @@ public class ItemService {
 
     private final List<Item> items = new ArrayList<>();
 
+    private final FileStorageService storageService =
+            new FileStorageService();
+
     private int nextItemNumber = 1;
+
+    public ItemService() {
+        loadItems();
+    }
 
     private String generateItemId() {
         return String.format("FB%03d", nextItemNumber++);
+    }
+
+    private void loadItems() {
+
+        try {
+            items.addAll(storageService.loadItems());
+
+            for (Item item : items) {
+
+                String id = item.getItemId();
+
+                if (id.matches("FB\\d+")) {
+                    int number = Integer.parseInt(id.substring(2));
+                    nextItemNumber = Math.max(
+                            nextItemNumber, number + 1
+                    );
+                }
+            }
+
+            System.out.println(
+                    items.size() + " saved item(s) loaded."
+            );
+
+        } catch (IOException e) {
+            System.out.println(
+                    "Could not load saved items: " + e.getMessage()
+            );
+        }
+    }
+
+    private void saveItems() {
+
+        try {
+            storageService.saveItems(items);
+        } catch (IOException e) {
+            System.out.println(
+                    "Error saving items: " + e.getMessage()
+            );
+        }
     }
 
     public void registerLostItem(String name, String category,
@@ -31,6 +79,7 @@ public class ItemService {
         );
 
         items.add(lostItem);
+        saveItems();
 
         System.out.println("\nLost item registered successfully!");
         System.out.println("Generated Item ID: " + itemId);
@@ -48,6 +97,7 @@ public class ItemService {
         );
 
         items.add(foundItem);
+        saveItems();
 
         System.out.println("\nFound item registered successfully!");
         System.out.println("Generated Item ID: " + itemId);
@@ -78,6 +128,11 @@ public class ItemService {
         }
 
         return null;
+    }
+
+    public void updateItemStatus(Item item, ItemStatus status) {
+        item.setStatus(status);
+        saveItems();
     }
 
     public List<Item> getAllItems() {
