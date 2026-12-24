@@ -11,17 +11,13 @@ import java.time.LocalDate;
 
 public class ItemService {
 
-    private List<Item> items = new ArrayList<>();
+    private final List<Item> items = new ArrayList<>();
 
     private int nextItemNumber = 1;
-
-    // Generate unique item ID
 
     private String generateItemId() {
         return String.format("FB%03d", nextItemNumber++);
     }
-
-    // Register a lost item
 
     public void registerLostItem(String name, String category,
                                  String location, LocalDate date,
@@ -36,11 +32,9 @@ public class ItemService {
 
         items.add(lostItem);
 
-        System.out.println("Lost item registered successfully!");
+        System.out.println("\nLost item registered successfully!");
         System.out.println("Generated Item ID: " + itemId);
     }
-
-    // Register a found item
 
     public void registerFoundItem(String name, String category,
                                   String location, LocalDate date,
@@ -55,16 +49,14 @@ public class ItemService {
 
         items.add(foundItem);
 
-        System.out.println("Found item registered successfully!");
+        System.out.println("\nFound item registered successfully!");
         System.out.println("Generated Item ID: " + itemId);
     }
-
-    // Display all items
 
     public void displayAllItems() {
 
         if (items.isEmpty()) {
-            System.out.println("No items registered yet.");
+            System.out.println("\nNo items registered yet.");
             return;
         }
 
@@ -76,8 +68,6 @@ public class ItemService {
         }
     }
 
-    // Search item by ID
-
     public Item searchItemById(String itemId) {
 
         for (Item item : items) {
@@ -88,5 +78,9 @@ public class ItemService {
         }
 
         return null;
+    }
+
+    public List<Item> getAllItems() {
+        return new ArrayList<>(items);
     }
 }
