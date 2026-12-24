@@ -1,5 +1,6 @@
 package com.findback.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -21,7 +22,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${findback.open-admin:false}") boolean openAdmin)
             throws Exception {
 
         http
@@ -29,9 +31,22 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s ->
                         s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health").permitAll()
-                        .anyRequest().authenticated());
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/actuator/health").permitAll();
+
+                    // TEMPORARY until the auth phase: admin endpoints (claim
+                    // review, claimant contact details) are closed unless
+                    // findback.open-admin=true is set for local development.
+                    // Then replace this with hasRole("ADMIN").
+                    if (openAdmin) {
+                        auth.requestMatchers("/api/admin/**").permitAll();
+                    } else {
+                        auth.requestMatchers("/api/admin/**").denyAll();
+                    }
+
+                    auth.requestMatchers("/api/**").permitAll();
+                    auth.anyRequest().authenticated();
+                });
 
         return http.build();
     }

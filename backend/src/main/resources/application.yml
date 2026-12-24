@@ -28,6 +28,8 @@ management:
 # Used by the JWT code in the auth phase.
 # The default secret is for local development only: set JWT_SECRET anywhere else.
 findback:
+  # Dev only, until the auth phase: true opens /api/admin/** to everyone.
+  open-admin: ${FINDBACK_OPEN_ADMIN:false}
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
