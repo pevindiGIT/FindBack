@@ -9,6 +9,7 @@ import com.findback.entity.ItemStatus;
 import com.findback.entity.ItemType;
 import com.findback.exception.BadRequestException;
 import com.findback.exception.ConflictException;
+import com.findback.exception.ForbiddenException;
 import com.findback.exception.NotFoundException;
 import com.findback.repository.ClaimRepository;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class ClaimService {
 
     // Only a FOUND item can be claimed; it then becomes CLAIM_PENDING.
     @Transactional
-    public ClaimResponse submit(ClaimRequest req) {
+    public ClaimResponse submit(ClaimRequest req, Long claimantId) {
 
         Item item = itemService.findEntity(req.itemCode());
 
@@ -46,7 +47,7 @@ public class ClaimService {
 
         String code = String.format("CL%03d", claimRepository.nextCodeNumber());
 
-        Claim claim = new Claim(code, item, req.claimantName().trim(),
+        Claim claim = new Claim(code, item, claimantId, req.claimantName().trim(),
                 req.claimantContact().trim(), req.proofDescription().trim());
 
         item.setStatus(ItemStatus.CLAIM_PENDING);
@@ -69,13 +70,29 @@ public class ClaimService {
         return ClaimResponse.from(findEntity(code));
     }
 
+    // A user's own claims only.
+    @Transactional(readOnly = true)
+    public List<ClaimResponse> listOwn(Long userId) {
+        return claimRepository.findByClaimantIdOrderByIdDesc(userId).stream()
+                .map(ClaimResponse::from).toList();
+    }
+
+    // Someone else's claim looks exactly like a claim that does not exist.
+    @Transactional(readOnly = true)
+    public ClaimResponse getOwn(String code, Long userId) {
+        return claimRepository
+                .findByPublicCodeAndClaimantId(Codes.claim(code), userId)
+                .map(ClaimResponse::from)
+                .orElseThrow(() -> new NotFoundException("Claim not found."));
+    }
+
     // Approve: claim APPROVED, item APPROVED.
     @Transactional
-    public ClaimResponse approve(String code) {
+    public ClaimResponse approve(String code, Long reviewerId) {
 
-        Claim claim = findPending(code);
+        Claim claim = findPending(code, reviewerId);
 
-        claim.approve();
+        claim.approve(reviewerId);
         claim.getItem().setStatus(ItemStatus.APPROVED);
 
         return ClaimResponse.from(claim);
@@ -83,15 +100,15 @@ public class ClaimService {
 
     // Reject: claim REJECTED with a reason, item goes back to FOUND.
     @Transactional
-    public ClaimResponse reject(String code, String reason) {
+    public ClaimResponse reject(String code, String reason, Long reviewerId) {
 
         if (reason == null || reason.isBlank()) {
             throw new BadRequestException("A rejection reason is required.");
         }
 
-        Claim claim = findPending(code);
+        Claim claim = findPending(code, reviewerId);
 
-        claim.reject(reason.trim());
+        claim.reject(reviewerId, reason.trim());
         claim.getItem().setStatus(ItemStatus.FOUND);
 
         return ClaimResponse.from(claim);
@@ -102,9 +119,14 @@ public class ClaimService {
                 .orElseThrow(() -> new NotFoundException("Claim not found."));
     }
 
-    private Claim findPending(String code) {
+    private Claim findPending(String code, Long reviewerId) {
 
         Claim claim = findEntity(code);
+
+        // An admin may not decide a claim they submitted themselves.
+        if (reviewerId != null && reviewerId.equals(claim.getClaimantId())) {
+            throw new ForbiddenException("You cannot review your own claim.");
+        }
 
         if (claim.getStatus() != ClaimStatus.PENDING) {
             throw new ConflictException("Claim " + claim.getPublicCode()

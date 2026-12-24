@@ -2,6 +2,7 @@ package com.findback.service;
 
 import com.findback.dto.CreateItemRequest;
 import com.findback.dto.ItemResponse;
+import com.findback.dto.OwnItemResponse;
 import com.findback.entity.Item;
 import com.findback.entity.ItemStatus;
 import com.findback.entity.ItemType;
@@ -24,14 +25,14 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemResponse create(CreateItemRequest req) {
+    public ItemResponse create(CreateItemRequest req, Long reporterId) {
 
         String code = String.format("FB%03d", itemRepository.nextCodeNumber());
 
         Item item = new Item(code, req.type(), req.name().trim(),
                 req.category().trim(), req.location().trim(),
                 req.eventDate(), req.description().trim(),
-                req.contact().trim());
+                req.contact().trim(), reporterId);
 
         return ItemResponse.from(itemRepository.save(item));
     }
@@ -72,6 +73,13 @@ public class ItemService {
 
         return itemRepository.findAll(spec, newestFirst).stream()
                 .map(ItemResponse::from).toList();
+    }
+
+    // A user's own items, including the contact they entered.
+    @Transactional(readOnly = true)
+    public List<OwnItemResponse> listOwn(Long userId) {
+        return itemRepository.findByReportedByOrderByIdDesc(userId).stream()
+                .map(OwnItemResponse::from).toList();
     }
 
     @Transactional(readOnly = true)

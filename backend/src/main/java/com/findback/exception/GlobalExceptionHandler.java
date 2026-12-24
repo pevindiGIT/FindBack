@@ -33,6 +33,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), null);
     }
 
+    @ExceptionHandler(UnauthorizedException.class)
+    ResponseEntity<ErrorResponse> unauthorized(UnauthorizedException e) {
+        return build(HttpStatus.UNAUTHORIZED, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    ResponseEntity<ErrorResponse> forbidden(ForbiddenException e) {
+        return build(HttpStatus.FORBIDDEN, e.getMessage(), null);
+    }
+
     @ExceptionHandler(BadRequestException.class)
     ResponseEntity<ErrorResponse> badRequest(BadRequestException e) {
         return build(HttpStatus.BAD_REQUEST, e.getMessage(), null);

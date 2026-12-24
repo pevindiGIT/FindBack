@@ -20,7 +20,7 @@ public class Claim {
     @JoinColumn(name = "item_id", nullable = false, updatable = false)
     private Item item;
 
-    // Set by the auth phase; nullable until then (see V2 migration).
+    // The user who submitted the claim.
     @Column(name = "claimant_id")
     private Long claimantId;
 
@@ -58,9 +58,11 @@ public class Claim {
     protected Claim() {
     }
 
-    public Claim(String publicCode, Item item, String claimantName,
-                 String claimantContact, String proofDescription) {
+    public Claim(String publicCode, Item item, Long claimantId,
+                 String claimantName, String claimantContact,
+                 String proofDescription) {
 
+        this.claimantId = claimantId;
         this.publicCode = publicCode;
         this.item = item;
         this.claimantName = claimantName;
@@ -75,13 +77,15 @@ public class Claim {
         createdAt = Instant.now();
     }
 
-    public void approve() {
+    public void approve(Long reviewerId) {
         status = ClaimStatus.APPROVED;
+        reviewedBy = reviewerId;
         reviewedAt = Instant.now();
     }
 
-    public void reject(String reason) {
+    public void reject(Long reviewerId, String reason) {
         status = ClaimStatus.REJECTED;
+        reviewedBy = reviewerId;
         rejectionReason = reason;
         reviewedAt = Instant.now();
     }
@@ -91,6 +95,8 @@ public class Claim {
     public String getPublicCode() { return publicCode; }
 
     public Item getItem() { return item; }
+
+    public Long getClaimantId() { return claimantId; }
 
     public String getClaimantName() { return claimantName; }
 

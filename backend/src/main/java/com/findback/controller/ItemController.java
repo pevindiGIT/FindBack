@@ -5,10 +5,12 @@ import com.findback.dto.ItemResponse;
 import com.findback.dto.MatchResponse;
 import com.findback.entity.ItemStatus;
 import com.findback.entity.ItemType;
+import com.findback.security.AuthUser;
 import com.findback.service.ItemService;
 import com.findback.service.MatchingService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -29,9 +31,10 @@ public class ItemController {
 
     @PostMapping
     public ResponseEntity<ItemResponse> create(
+            @AuthenticationPrincipal AuthUser user,
             @Valid @RequestBody CreateItemRequest request) {
 
-        ItemResponse created = itemService.create(request);
+        ItemResponse created = itemService.create(request, user.id());
 
         return ResponseEntity.created(
                 URI.create("/api/items/" + created.code())).body(created);

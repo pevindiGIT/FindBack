@@ -15,6 +15,8 @@ public interface ItemRepository
 
     Optional<Item> findByPublicCode(String publicCode);
 
+    List<Item> findByReportedByOrderByIdDesc(Long reportedBy);
+
     List<Item> findByTypeAndStatus(ItemType type, ItemStatus status);
 
     @Query(value = "select nextval('item_code_seq')", nativeQuery = true)

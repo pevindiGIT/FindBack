@@ -2,46 +2,61 @@ package com.findback.api;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class ItemApiTest extends AbstractApiTest {
 
-    private static final String TODAY = java.time.LocalDate.now().toString();
+    private static final String TODAY = LocalDate.now().toString();
 
     @Test
     void reportLostAndFoundItemsGetSequentialCodesAndInitialStatus() throws Exception {
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(
-                                item("LOST", "Black Phone", "Electronics", "Library", TODAY))))
+        mvc.perform(postJson(userToken, "/api/items",
+                        item("LOST", "Black Phone", "Electronics", "Library", TODAY)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/items/FB001"))
                 .andExpect(jsonPath("$.code").value("FB001"))
                 .andExpect(jsonPath("$.status").value("LOST"));
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(
-                                item("FOUND", "Wallet", "Accessories", "Cafe", TODAY))))
+        mvc.perform(postJson(userToken, "/api/items",
+                        item("FOUND", "Wallet", "Accessories", "Cafe", TODAY)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value("FB002"))
                 .andExpect(jsonPath("$.status").value("FOUND"));
     }
 
     @Test
-    void publicResponsesNeverContainContactDetails() throws Exception {
-        String code = createItem("FOUND", "Wallet", "Accessories", "Cafe", TODAY);
+    void reportedItemIsLinkedToTheLoggedInUser() throws Exception {
+        createItem(userToken, "LOST", "Phone", "Electronics", "Library", TODAY);
 
+        Long reporter = jdbc.queryForObject(
+                "select reported_by from items where public_code = 'FB001'", Long.class);
+        Long alice = jdbc.queryForObject(
+                "select id from users where email = 'alice@example.com'", Long.class);
+
+        org.junit.jupiter.api.Assertions.assertEquals(alice, reporter);
+    }
+
+    @Test
+    void publicResponsesNeverContainContactDetails() throws Exception {
+        String code = createItem(userToken, "FOUND", "Wallet", "Accessories", "Cafe", TODAY);
+
+        // anonymous visitors
         mvc.perform(get("/api/items/" + code))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.contact").doesNotExist())
                 .andExpect(content().string(not(containsString("secret@mail.com"))));
 
         mvc.perform(get("/api/items"))
+                .andExpect(content().string(not(containsString("secret@mail.com"))));
+
+        // and also for other logged-in users (even admins) on the public API
+        mvc.perform(getAs(adminToken, "/api/items"))
                 .andExpect(content().string(not(containsString("secret@mail.com"))));
     }
 
@@ -51,9 +66,7 @@ class ItemApiTest extends AbstractApiTest {
                 "category", "", "location", "Library", "eventDate", TODAY,
                 "description", "d", "contact", "c");
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(bad)))
+        mvc.perform(postJson(userToken, "/api/items", bad))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Validation failed."))
                 .andExpect(jsonPath("$.fieldErrors.name").exists())
@@ -63,38 +76,30 @@ class ItemApiTest extends AbstractApiTest {
 
     @Test
     void futureOrMalformedDatesAndUnknownTypesAreRejected() throws Exception {
-        String future = java.time.LocalDate.now().plusDays(2).toString();
+        String future = LocalDate.now().plusDays(2).toString();
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(
-                                item("LOST", "Phone", "Electronics", "Library", future))))
+        mvc.perform(postJson(userToken, "/api/items",
+                        item("LOST", "Phone", "Electronics", "Library", future)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.eventDate").exists());
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(
-                                item("LOST", "Phone", "Electronics", "Library", "2026-13-45"))))
+        mvc.perform(postJson(userToken, "/api/items",
+                        item("LOST", "Phone", "Electronics", "Library", "2026-13-45")))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content(json.writeValueAsString(
-                                item("STOLEN", "Phone", "Electronics", "Library", TODAY))))
+        mvc.perform(postJson(userToken, "/api/items",
+                        item("STOLEN", "Phone", "Electronics", "Library", TODAY)))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json")
-                        .content("{not json"))
+        mvc.perform(postJson(userToken, "/api/items", "{not json"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void browseFiltersByTypeStatusCategoryAndSearchText() throws Exception {
-        createItem("LOST", "Black Phone", "Electronics", "Library", TODAY);
-        createItem("FOUND", "Blue Wallet", "Accessories", "Cafe", TODAY);
-        createItem("FOUND", "Silver Laptop", "Electronics", "Lab", TODAY);
+        createItem(userToken, "LOST", "Black Phone", "Electronics", "Library", TODAY);
+        createItem(userToken, "FOUND", "Blue Wallet", "Accessories", "Cafe", TODAY);
+        createItem(userToken, "FOUND", "Silver Laptop", "Electronics", "Lab", TODAY);
 
         mvc.perform(get("/api/items")).andExpect(jsonPath("$", hasSize(3)))
                 .andExpect(jsonPath("$[0].code").value("FB003"));   // newest first
@@ -121,7 +126,7 @@ class ItemApiTest extends AbstractApiTest {
 
     @Test
     void searchTextWildcardsAreTreatedAsPlainText() throws Exception {
-        createItem("LOST", "Black Phone", "Electronics", "Library", TODAY);
+        createItem(userToken, "LOST", "Black Phone", "Electronics", "Library", TODAY);
 
         mvc.perform(get("/api/items").param("q", "%"))
                 .andExpect(jsonPath("$", hasSize(0)));
@@ -133,27 +138,28 @@ class ItemApiTest extends AbstractApiTest {
 
     @Test
     void frameworkErrorsKeepTheirOwnStatusAndTheSameJsonShape() throws Exception {
-        mvc.perform(get("/api/does-not-exist"))
+        mvc.perform(getAs(userToken, "/api/does-not-exist"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("text/plain").content("x"))
+        mvc.perform(as(userToken, org.springframework.test.web.servlet.request
+                        .MockMvcRequestBuilders.post("/api/items")
+                        .contentType("text/plain").content("x")))
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(jsonPath("$.status").value(415));
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/items").contentType("application/json"))
+        mvc.perform(as(userToken, org.springframework.test.web.servlet.request
+                        .MockMvcRequestBuilders.post("/api/items")
+                        .contentType("application/json")))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .delete("/api/items/FB001"))
+        mvc.perform(as(userToken, delete("/api/items/FB001")))
                 .andExpect(status().isMethodNotAllowed());
     }
 
     @Test
     void detailsLookupIsCaseInsensitiveAndValidatesTheCode() throws Exception {
-        createItem("LOST", "Black Phone", "Electronics", "Library", TODAY);
+        createItem(userToken, "LOST", "Black Phone", "Electronics", "Library", TODAY);
 
         mvc.perform(get("/api/items/fb001"))
                 .andExpect(status().isOk())
@@ -167,11 +173,11 @@ class ItemApiTest extends AbstractApiTest {
 
     @Test
     void matchesForAnItemUseTheV1Rules() throws Exception {
-        String lost = createItem("LOST", "Black Phone", "Electronics", "Library", TODAY);
-        createItem("FOUND", "Black Phone", "Electronics", "Library", TODAY);   // 100
-        createItem("FOUND", "Umbrella", "Electronics", "Library",
-                java.time.LocalDate.now().minusDays(30).toString());          // 55
-        createItem("FOUND", "Umbrella", "Sports", "Gym", TODAY);              // 20, dropped
+        String lost = createItem(userToken, "LOST", "Black Phone", "Electronics", "Library", TODAY);
+        createItem(userToken, "FOUND", "Black Phone", "Electronics", "Library", TODAY);   // 100
+        createItem(userToken, "FOUND", "Umbrella", "Electronics", "Library",
+                LocalDate.now().minusDays(30).toString());                                // 55
+        createItem(userToken, "FOUND", "Umbrella", "Sports", "Gym", TODAY);               // 20, dropped
 
         mvc.perform(get("/api/items/" + lost + "/matches"))
                 .andExpect(status().isOk())

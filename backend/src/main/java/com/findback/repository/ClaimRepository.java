@@ -15,6 +15,12 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
     Optional<Claim> findByPublicCode(String publicCode);
 
     @EntityGraph(attributePaths = "item")
+    Optional<Claim> findByPublicCodeAndClaimantId(String publicCode, Long claimantId);
+
+    @EntityGraph(attributePaths = "item")
+    List<Claim> findByClaimantIdOrderByIdDesc(Long claimantId);
+
+    @EntityGraph(attributePaths = "item")
     List<Claim> findAllByOrderByIdDesc();
 
     @EntityGraph(attributePaths = "item")

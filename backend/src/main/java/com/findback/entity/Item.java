@@ -43,7 +43,7 @@ public class Item {
     @Column(nullable = false)
     private ItemStatus status;
 
-    // Set by the auth phase; nullable until then (see V2 migration).
+    // The user who reported the item (null only for rows older than auth).
     @Column(name = "reported_by")
     private Long reportedBy;
 
@@ -63,7 +63,15 @@ public class Item {
     public Item(String publicCode, ItemType type, String name, String category,
                 String location, LocalDate eventDate, String description,
                 String contact) {
+        this(publicCode, type, name, category, location, eventDate,
+                description, contact, null);
+    }
 
+    public Item(String publicCode, ItemType type, String name, String category,
+                String location, LocalDate eventDate, String description,
+                String contact, Long reportedBy) {
+
+        this.reportedBy = reportedBy;
         this.publicCode = publicCode;
         this.type = type;
         this.name = name;
