@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import {
-  ClipboardCheck, ClipboardList, LayoutDashboard, Package, PackageSearch, PlusCircle,
+  ClipboardCheck, ClipboardList, LayoutDashboard, Package, PackageSearch, PlusCircle, Settings, UserRound,
 } from 'lucide-react'
 import PublicLayout from './components/layout/PublicLayout'
 import DashboardShell from './components/layout/DashboardShell'
@@ -18,6 +18,8 @@ import AdminItems from './pages/admin/AdminItems'
 import MyItems from './pages/dashboard/MyItems'
 import ReportItem from './pages/dashboard/ReportItem'
 import MyClaims from './pages/dashboard/MyClaims'
+import Profile from './pages/dashboard/Profile'
+import AccountSettings from './pages/dashboard/AccountSettings'
 import ClaimItem from './pages/ClaimItem'
 
 const USER_NAV = [
@@ -25,12 +27,15 @@ const USER_NAV = [
   { to: '/dashboard/items', label: 'My items', icon: Package },
   { to: '/dashboard/claims', label: 'My claims', icon: ClipboardList },
   { to: '/dashboard/report', label: 'Report an item', icon: PlusCircle },
+  { to: '/dashboard/profile', label: 'Profile', icon: UserRound },
+  { to: '/dashboard/settings', label: 'Settings', icon: Settings },
 ]
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/claims', label: 'Claim review', icon: ClipboardCheck },
   { to: '/admin/items', label: 'All items', icon: PackageSearch },
+  { to: '/dashboard/profile', label: 'My account', icon: UserRound },
 ]
 
 export default function App() {
@@ -62,6 +67,8 @@ export default function App() {
           <Route path="items" element={<MyItems />} />
           <Route path="claims" element={<MyClaims />} />
           <Route path="report" element={<ReportItem />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<AccountSettings />} />
         </Route>
       </Route>
 

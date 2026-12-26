@@ -81,6 +81,10 @@ export const api = {
     profile: (signal) => request('/api/me', { signal }),
     items: (signal) => request('/api/me/items', { signal }),
     claims: (signal) => request('/api/me/claims', { signal }),
+    updateProfile: (fullName, contact) =>
+      request('/api/me', { method: 'PUT', body: { fullName, contact } }),
+    changePassword: (currentPassword, newPassword) =>
+      request('/api/me/password', { method: 'POST', body: { currentPassword, newPassword } }),
   },
   items: {
     list: (params, signal) => request('/api/items', { params, signal }),

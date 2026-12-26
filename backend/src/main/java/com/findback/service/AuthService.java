@@ -1,8 +1,10 @@
 package com.findback.service;
 
 import com.findback.dto.AuthResponse;
+import com.findback.dto.ChangePasswordRequest;
 import com.findback.dto.LoginRequest;
 import com.findback.dto.RegisterRequest;
+import com.findback.dto.UpdateProfileRequest;
 import com.findback.dto.UserResponse;
 import com.findback.entity.Role;
 import com.findback.entity.User;
@@ -82,6 +84,39 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UserResponse me(Long userId) {
         return userRepository.findById(userId).map(UserResponse::from)
+                .orElseThrow(() -> new UnauthorizedException("Authentication required."));
+    }
+
+    @Transactional
+    public UserResponse updateProfile(Long userId, UpdateProfileRequest req) {
+        User user = findUser(userId);
+        String contact = req.contact() == null || req.contact().isBlank()
+                ? null : req.contact().trim();
+        user.updateProfile(req.fullName().trim(), contact);
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest req) {
+        User user = findUser(userId);
+
+        if (tooLongForBcrypt(req.currentPassword())
+                || !passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            // 400, not 401: a 401 makes the frontend sign the user out.
+            throw new BadRequestException("Current password is incorrect.");
+        }
+        if (tooLongForBcrypt(req.newPassword())) {
+            throw new BadRequestException("newPassword must be at most 72 bytes.");
+        }
+        if (req.newPassword().equals(req.currentPassword())) {
+            throw new BadRequestException("New password must be different from the current one.");
+        }
+
+        user.changePasswordHash(passwordEncoder.encode(req.newPassword()));
+    }
+
+    private User findUser(Long userId) {
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new UnauthorizedException("Authentication required."));
     }
 

@@ -82,6 +82,7 @@ export function AuthProvider({ children }) {
       signIn,
       register,
       signOut,
+      updateUser: setUser,   // after the profile was saved
     }),
     [user, restoring, signIn, register, signOut],
   )

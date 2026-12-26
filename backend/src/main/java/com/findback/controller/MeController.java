@@ -1,17 +1,18 @@
 package com.findback.controller;
 
+import com.findback.dto.ChangePasswordRequest;
 import com.findback.dto.ClaimResponse;
 import com.findback.dto.OwnItemResponse;
+import com.findback.dto.UpdateProfileRequest;
 import com.findback.dto.UserResponse;
 import com.findback.security.AuthUser;
 import com.findback.service.AuthService;
 import com.findback.service.ClaimService;
 import com.findback.service.ItemService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -35,6 +36,19 @@ public class MeController {
     @GetMapping
     public UserResponse profile(@AuthenticationPrincipal AuthUser user) {
         return authService.me(user.id());
+    }
+
+    @PutMapping
+    public UserResponse updateProfile(@AuthenticationPrincipal AuthUser user,
+                                      @Valid @RequestBody UpdateProfileRequest request) {
+        return authService.updateProfile(user.id(), request);
+    }
+
+    @PostMapping("/password")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal AuthUser user,
+                                               @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(user.id(), request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/items")

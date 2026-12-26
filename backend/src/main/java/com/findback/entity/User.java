@@ -26,6 +26,9 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
+    // Optional, editable by the user. Private: only returned to its owner.
+    private String contact;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -58,4 +61,18 @@ public class User {
     public Role getRole() { return role; }
 
     public boolean isEnabled() { return enabled; }
+
+    public String getContact() { return contact; }
+
+    public Instant getCreatedAt() { return createdAt; }
+
+    // Email and role are deliberately not editable here.
+    public void updateProfile(String fullName, String contact) {
+        this.fullName = fullName;
+        this.contact = contact;
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }
