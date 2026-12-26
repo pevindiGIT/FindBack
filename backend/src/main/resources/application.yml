@@ -25,8 +25,13 @@ management:
       exposure:
         include: health
 
-# The default secret is for local development only: set JWT_SECRET anywhere else.
+# Defaults in this file are for LOCAL DEVELOPMENT only. A deployment runs with
+# SPRING_PROFILES_ACTIVE=prod (application-prod.yml), which has no defaults.
 findback:
+  # Allowed browser origins, comma separated. Empty = none (same-origin deployment).
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}

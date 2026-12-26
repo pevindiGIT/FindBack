@@ -7,6 +7,8 @@ import io.jsonwebtoken.security.Keys;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -26,7 +28,8 @@ public class JwtService {
     private final Duration lifetime;
 
     public JwtService(@Value("${findback.jwt.secret}") String secret,
-                      @Value("${findback.jwt.expiration-minutes}") long minutes) {
+                      @Value("${findback.jwt.expiration-minutes}") long minutes,
+                      Environment environment) {
 
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
 
@@ -35,7 +38,16 @@ public class JwtService {
                     "findback.jwt.secret (JWT_SECRET) must be at least 32 bytes.");
         }
 
-        if (secret.startsWith("dev-only-secret")) {
+        boolean devSecret = secret.startsWith("dev-only-secret");
+
+        // Fail fast: a production server must never sign tokens with the
+        // public development secret (it is in the source code).
+        if (devSecret && environment.acceptsProfiles(Profiles.of("prod"))) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is the development default. Set a long random JWT_SECRET.");
+        }
+
+        if (devSecret) {
             log.warn("Using the development JWT secret. "
                     + "Set JWT_SECRET to a long random value outside local development.");
         }
