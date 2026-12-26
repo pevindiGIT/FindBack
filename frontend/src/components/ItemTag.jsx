@@ -1,13 +1,14 @@
+import { Link } from 'react-router-dom'
 import { CalendarDays, Lock, MapPin, Tag } from 'lucide-react'
 import StatusBadge from './ui/StatusBadge'
 import { formatDate } from '../lib/format'
 
 // An item shown as a claim tag: punched hole, yellow code band, details below.
-export default function ItemTag({ item }) {
+export default function ItemTag({ item, footer }) {
   const isLost = item.type === 'LOST'
 
   return (
-    <article className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+    <article className="relative overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-colors hover:border-brand">
       <header className="flex items-center gap-3 bg-tag px-4 py-2.5 text-tag-ink">
         <span className="size-3.5 rounded-full border-2 border-tag-ink/60 bg-bg" aria-hidden="true" />
         <span className="font-semibold tabular-nums tracking-wide">{item.code}</span>
@@ -15,7 +16,12 @@ export default function ItemTag({ item }) {
       </header>
 
       <div className="p-4">
-        <h3 className="text-lg font-semibold">{item.name}</h3>
+        <h3 className="text-lg font-semibold">
+          {/* The ::after layer makes the whole card clickable. */}
+          <Link to={`/items/${item.code}`} className="after:absolute after:inset-0">
+            {item.name}
+          </Link>
+        </h3>
         <p className="mt-1 line-clamp-2 text-sm text-muted">{item.description}</p>
 
         <dl className="mt-4 space-y-1.5 text-sm">
@@ -50,6 +56,8 @@ export default function ItemTag({ item }) {
         <div className="mt-4">
           <StatusBadge status={item.status} />
         </div>
+
+        {footer}
       </div>
     </article>
   )

@@ -9,6 +9,8 @@ import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
+import ItemDetails from './pages/ItemDetails'
+import ScrollToTop from './components/ScrollToTop'
 import UserOverview from './pages/dashboard/UserOverview'
 import AdminOverview from './pages/admin/AdminOverview'
 import ComingSoon from './pages/dashboard/ComingSoon'
@@ -30,9 +32,12 @@ const ADMIN_NAV = [
 
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Landing />} />
+        <Route path="items/:code" element={<ItemDetails />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
@@ -64,5 +69,6 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    </>
   )
 }
