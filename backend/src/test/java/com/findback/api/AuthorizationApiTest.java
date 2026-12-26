@@ -147,4 +147,36 @@ class AuthorizationApiTest extends AbstractApiTest {
 
         mvc.perform(getAs(adminToken, "/api/admin/claims")).andExpect(status().isForbidden());
     }
+
+    @Test
+    void adminCanReturnAndCloseItemsButOnlyWhenEligible() throws Exception {
+        aliceItemAndBobClaim();   // FB001 is CLAIM_PENDING
+        String lost = createItem(userToken, "LOST", "Bag", "Bags", "Gym", TODAY);   // FB002
+
+        // users and anonymous are refused
+        for (String token : new String[]{null, userToken, bobToken}) {
+            mvc.perform(postJson(token, "/api/admin/items/FB002/close", "{}"))
+                    .andExpect(status().is(token == null ? 401 : 403));
+        }
+        mvc.perform(get("/api/items/" + lost)).andExpect(jsonPath("$.status").value("LOST"));
+
+        // pending claim: neither action allowed
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB001/close")).andExpect(status().isConflict());
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB001/return")).andExpect(status().isConflict());
+
+        // LOST item cannot be returned, can be closed once
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB002/return")).andExpect(status().isConflict());
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB002/close"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"));
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB002/close")).andExpect(status().isConflict());
+
+        // approved claim: item can be returned once, then nothing else
+        mvc.perform(postAs(adminToken, "/api/admin/claims/CL001/approve")).andExpect(status().isOk());
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB001/close")).andExpect(status().isConflict());
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB001/return"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RETURNED"));
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB001/return")).andExpect(status().isConflict());
+
+        mvc.perform(postAs(adminToken, "/api/admin/items/FB099/close")).andExpect(status().isNotFound());
+    }
 }

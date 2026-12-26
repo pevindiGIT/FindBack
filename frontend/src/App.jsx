@@ -13,7 +13,8 @@ import ItemDetails from './pages/ItemDetails'
 import ScrollToTop from './components/ScrollToTop'
 import UserOverview from './pages/dashboard/UserOverview'
 import AdminOverview from './pages/admin/AdminOverview'
-import ComingSoon from './pages/dashboard/ComingSoon'
+import AdminClaims from './pages/admin/AdminClaims'
+import AdminItems from './pages/admin/AdminItems'
 import MyItems from './pages/dashboard/MyItems'
 import ReportItem from './pages/dashboard/ReportItem'
 import MyClaims from './pages/dashboard/MyClaims'
@@ -67,12 +68,8 @@ export default function App() {
       <Route element={<RequireAdmin />}>
         <Route path="admin" element={<DashboardShell nav={ADMIN_NAV} areaLabel="Administration" />}>
           <Route index element={<AdminOverview />} />
-          <Route path="claims" element={
-            <ComingSoon title="Claim review" icon={ClipboardCheck}
-                        description="Approve or reject claims and keep a history of decisions." />} />
-          <Route path="items" element={
-            <ComingSoon title="All items" icon={PackageSearch}
-                        description="Every reported item, including closed and returned ones." />} />
+          <Route path="claims" element={<AdminClaims />} />
+          <Route path="items" element={<AdminItems />} />
         </Route>
       </Route>
     </Routes>

@@ -6,6 +6,7 @@ import com.findback.dto.OwnItemResponse;
 import com.findback.entity.Item;
 import com.findback.entity.ItemStatus;
 import com.findback.entity.ItemType;
+import com.findback.exception.ConflictException;
 import com.findback.exception.NotFoundException;
 import com.findback.repository.ItemRepository;
 import org.springframework.data.domain.Sort;
@@ -85,6 +86,31 @@ public class ItemService {
     @Transactional(readOnly = true)
     public ItemResponse getByCode(String code) {
         return ItemResponse.from(findEntity(code));
+    }
+
+    // Admin: APPROVED -> RETURNED (V1 rule).
+    @Transactional
+    public ItemResponse markReturned(String code) {
+        Item item = findEntity(code);
+        if (item.getStatus() != ItemStatus.APPROVED) {
+            throw new ConflictException("Only APPROVED items can be marked returned (status: "
+                    + item.getStatus() + ").");
+        }
+        item.setStatus(ItemStatus.RETURNED);
+        return ItemResponse.from(item);
+    }
+
+    // Admin: LOST or FOUND -> CLOSED (V1 rule). Items with a pending or
+    // approved claim, or already closed/returned, are refused.
+    @Transactional
+    public ItemResponse close(String code) {
+        Item item = findEntity(code);
+        if (item.getStatus() != ItemStatus.LOST && item.getStatus() != ItemStatus.FOUND) {
+            throw new ConflictException("Only LOST or FOUND items can be closed (status: "
+                    + item.getStatus() + ").");
+        }
+        item.setStatus(ItemStatus.CLOSED);
+        return ItemResponse.from(item);
     }
 
     // Shared by the other services.

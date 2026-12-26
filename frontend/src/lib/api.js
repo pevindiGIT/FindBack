@@ -96,5 +96,7 @@ export const api = {
     approve: (code) => request(`/api/admin/claims/${code}/approve`, { method: 'POST' }),
     reject: (code, reason) =>
       request(`/api/admin/claims/${code}/reject`, { method: 'POST', body: { reason } }),
+    returnItem: (code) => request(`/api/admin/items/${code}/return`, { method: 'POST' }),
+    closeItem: (code) => request(`/api/admin/items/${code}/close`, { method: 'POST' }),
   },
 }

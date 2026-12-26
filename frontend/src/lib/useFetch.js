@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 // load(signal) must return a promise; the request is cancelled on unmount.
 // Results of a cancelled request are ignored, so a slow old response can
 // never overwrite a newer one.
-export function useFetch(load) {
+export function useFetch(load, deps = []) {
   const [state, setState] = useState({ loading: true, data: null, error: null, status: null })
   const [attempt, setAttempt] = useState(0)
 
@@ -24,8 +24,8 @@ export function useFetch(load) {
       })
 
     return () => controller.abort()
-    // Only `attempt` restarts the request; `load` is a new closure every render.
-  }, [attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+    // Only `attempt` and `deps` (e.g. a filter) restart the request; `load` is a new closure every render.
+  }, [attempt, ...deps]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return { ...state, retry: () => setAttempt((n) => n + 1) }
 }

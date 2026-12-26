@@ -8,6 +8,7 @@ const variants = {
   primary: 'bg-brand text-brand-ink hover:bg-brand-hover',
   secondary: 'bg-surface text-ink border border-line hover:bg-surface-2',
   ghost: 'text-ink hover:bg-surface-2',
+  danger: 'bg-danger-soft text-danger border border-danger/30 hover:brightness-95',
   tag: 'bg-tag text-tag-ink hover:brightness-95',
 }
 
