@@ -1,0 +1,125 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/public-sans';
+@import 'tailwindcss';
+
+/* ---- Design tokens -------------------------------------------------
+   Every colour is a CSS variable, so a theme is only a different set of
+   values. Components use the semantic names (bg-surface, text-muted...)
+   and never need a dark: variant. */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eaeff2;
+  --line: #d3dce2;
+  --text: #13202a;
+  --muted: #4f5f6b;
+  --brand: #0f4c5c;
+  --brand-hover: #0b3b48;
+  --brand-ink: #ffffff;
+  --brand-soft: #dcebef;
+  --tag: #f2b705;
+  --tag-ink: #2a2100;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e2;
+  --success: #1b6e3c;
+  --success-soft: #ddf1e4;
+  --warning: #8a5a00;
+  --warning-soft: #fff0cc;
+  --info: #1f5fa8;
+  --info-soft: #deeaf8;
+  --shadow: 0 1px 2px rgb(19 32 42 / 0.06), 0 6px 16px -8px rgb(19 32 42 / 0.12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d151b;
+  --surface: #14202a;
+  --surface-2: #1b2a35;
+  --line: #2a3b47;
+  --text: #e7eef2;
+  --muted: #9db0bc;
+  --brand: #6cc4d6;
+  --brand-hover: #8dd3e2;
+  --brand-ink: #08242b;
+  --brand-soft: #17353f;
+  --tag: #f2b705;
+  --tag-ink: #2a2100;
+  --danger: #ff8a80;
+  --danger-soft: #3a1b1a;
+  --success: #7fd99d;
+  --success-soft: #15301f;
+  --warning: #f5c265;
+  --warning-soft: #3a2c0e;
+  --info: #8db8f0;
+  --info-soft: #14283f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-tag: var(--tag);
+  --color-tag-ink: var(--tag-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --shadow-card: var(--shadow);
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
+  --font-sans: 'Public Sans Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--tag);
+  color: var(--tag-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
