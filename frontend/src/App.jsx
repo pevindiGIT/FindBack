@@ -16,6 +16,7 @@ import AdminOverview from './pages/admin/AdminOverview'
 import ComingSoon from './pages/dashboard/ComingSoon'
 import MyItems from './pages/dashboard/MyItems'
 import ReportItem from './pages/dashboard/ReportItem'
+import MyClaims from './pages/dashboard/MyClaims'
 
 const USER_NAV = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -50,9 +51,7 @@ export default function App() {
         <Route path="dashboard" element={<DashboardShell nav={USER_NAV} areaLabel="My account" />}>
           <Route index element={<UserOverview />} />
           <Route path="items" element={<MyItems />} />
-          <Route path="claims" element={
-            <ComingSoon title="My claims" icon={ClipboardList}
-                        description="The claims you made and what was decided." />} />
+          <Route path="claims" element={<MyClaims />} />
           <Route path="report" element={<ReportItem />} />
         </Route>
       </Route>

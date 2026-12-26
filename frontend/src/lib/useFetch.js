@@ -1,0 +1,30 @@
+import { useEffect, useState } from 'react'
+
+// Loads data when the page opens and again when retry() is called.
+// load(signal) must return a promise; the request is cancelled on unmount.
+// Results of a cancelled request are ignored, so a slow old response can
+// never overwrite a newer one.
+export function useFetch(load) {
+  const [state, setState] = useState({ loading: true, data: null, error: null })
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setState((current) => ({ ...current, loading: true, error: null }))
+
+    load(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setState({ loading: false, data, error: null })
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.name !== 'AbortError') {
+          setState({ loading: false, data: null, error: error.message })
+        }
+      })
+
+    return () => controller.abort()
+    // Only `attempt` restarts the request; `load` is a new closure every render.
+  }, [attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { ...state, retry: () => setAttempt((n) => n + 1) }
+}
