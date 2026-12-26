@@ -22,7 +22,7 @@ function Fact({ icon: Icon, label, children }) {
   )
 }
 
-// What the visitor can do next. Claiming itself is not built yet.
+// What the visitor can do next. The claim page asks anonymous visitors to sign in first.
 function NextStep({ item }) {
   if (item.type === 'LOST' && item.status === 'LOST') {
     return (
@@ -43,10 +43,10 @@ function NextStep({ item }) {
       <>
         <h2 className="text-lg font-semibold">Is this yours?</h2>
         <p className="mt-1.5 text-sm text-muted">
-          Claim requests are not open yet. When they are, you will describe something only the
-          owner would know.
+          Describe something only the owner would know. An administrator checks it before the
+          item is returned.
         </p>
-        <Button className="mt-4 w-full" disabled>Claim this item</Button>
+        <Button className="mt-4 w-full" to={`/items/${item.code}/claim`}>Claim this item</Button>
       </>
     )
   }

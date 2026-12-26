@@ -17,6 +17,7 @@ import ComingSoon from './pages/dashboard/ComingSoon'
 import MyItems from './pages/dashboard/MyItems'
 import ReportItem from './pages/dashboard/ReportItem'
 import MyClaims from './pages/dashboard/MyClaims'
+import ClaimItem from './pages/ClaimItem'
 
 const USER_NAV = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -40,6 +41,13 @@ export default function App() {
         <Route index element={<Landing />} />
         <Route path="items/:code" element={<ItemDetails />} />
         <Route path="*" element={<NotFound />} />
+      </Route>
+
+      {/* Needs a login, but keeps the public layout. */}
+      <Route element={<RequireAuth />}>
+        <Route element={<PublicLayout />}>
+          <Route path="items/:code/claim" element={<ClaimItem />} />
+        </Route>
       </Route>
 
       <Route element={<GuestOnly />}>

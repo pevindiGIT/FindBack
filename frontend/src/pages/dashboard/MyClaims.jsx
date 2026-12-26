@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { ClipboardList, RefreshCw } from 'lucide-react'
 import { loadClaimsWithItems } from '../../lib/dashboardData'
 import { useFetch } from '../../lib/useFetch'
@@ -11,12 +12,23 @@ import ClaimCard from '../../components/ClaimCard'
 // GET /api/me/claims: only the signed-in user's own claims.
 export default function MyClaims() {
   const { loading, data, error, retry } = useFetch(loadClaimsWithItems)
+  // Set by the claim form after a successful submission.
+  const justClaimed = useLocation().state?.claimed
 
   return (
     <>
       <PageHeader title="My claims">
         The claims you made and what was decided. A rejected claim shows the reason.
       </PageHeader>
+
+      {justClaimed && (
+        <div className="mb-6">
+          <Alert tone="success" title={`Claim ${justClaimed.code} was submitted`}>
+            Your claim on {justClaimed.itemCode} is waiting for an administrator to review it.
+            You will see the decision here.
+          </Alert>
+        </div>
+      )}
 
       {error && (
         <Alert title="Your claims could not be loaded"
